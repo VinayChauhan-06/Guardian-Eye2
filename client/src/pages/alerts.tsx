@@ -5,9 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Bell, Search, Filter, Rewind, Radio } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export default function AlertsPage() {
-  const { alerts } = useGuardian();
+  const { alerts, children } = useGuardian();
+
+  const getChildPhoto = (childId: string) => {
+    const child = children.find(c => c.id === childId);
+    return child ? child.photoUrl : null;
+  };
 
   const getAlertBadge = (type: string) => {
     switch (type) {
@@ -95,7 +101,16 @@ export default function AlertsPage() {
                     <TableCell>
                       {getAlertBadge(alert.type)}
                     </TableCell>
-                    <TableCell className="font-medium text-slate-900">{alert.childName}</TableCell>
+                    <TableCell className="font-medium text-slate-900">
+                       <div className="flex items-center gap-3">
+                          <div className="h-8 w-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300">
+                             {getChildPhoto(alert.childId) && (
+                               <img src={getChildPhoto(alert.childId)!} alt={alert.childName} className="h-full w-full object-cover" />
+                             )}
+                          </div>
+                          {alert.childName}
+                       </div>
+                    </TableCell>
                     <TableCell>{alert.camera}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
@@ -109,9 +124,49 @@ export default function AlertsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant="outline" className="h-8 text-xs hover:text-primary hover:border-primary">
-                        View Footage
-                      </Button>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button size="sm" variant="outline" className="h-8 text-xs hover:text-primary hover:border-primary">
+                            View Details
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Alert Details</DialogTitle>
+                          </DialogHeader>
+                          <div className="space-y-4">
+                             <div className="aspect-video bg-black rounded-lg flex items-center justify-center relative overflow-hidden">
+                                {getChildPhoto(alert.childId) && (
+                                   <img src={getChildPhoto(alert.childId)!} className="absolute inset-0 w-full h-full object-cover opacity-50" />
+                                )}
+                                <div className="absolute inset-0 bg-black/40" />
+                                <div className="relative z-10 text-white text-center">
+                                   <p className="font-mono text-sm">FRAME CAPTURE</p>
+                                   <p className="text-xs text-white/70">{alert.timestamp}</p>
+                                </div>
+                             </div>
+                             <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                   <label className="text-xs font-bold text-muted-foreground">CHILD NAME</label>
+                                   <p className="font-medium">{alert.childName}</p>
+                                </div>
+                                <div>
+                                   <label className="text-xs font-bold text-muted-foreground">CONFIDENCE</label>
+                                   <p className="font-medium text-green-600">{alert.confidence}%</p>
+                                </div>
+                                <div>
+                                   <label className="text-xs font-bold text-muted-foreground">LOCATION</label>
+                                   <p className="font-medium">{alert.camera}</p>
+                                </div>
+                                <div>
+                                   <label className="text-xs font-bold text-muted-foreground">STATUS</label>
+                                   <Badge>ACTIVE</Badge>
+                                </div>
+                             </div>
+                             <Button className="w-full">Dispatch Security Team</Button>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
                     </TableCell>
                   </TableRow>
                 ))
