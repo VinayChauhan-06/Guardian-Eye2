@@ -1,15 +1,15 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useGuardian } from "@/lib/guardian-context";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Upload, CheckCircle2, AlertCircle, ShieldCheck, Send, BellRing } from "lucide-react";
+import { Upload, CheckCircle2, AlertCircle, ShieldCheck, Send, BellRing, MapPin, Navigation, Rewind } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AddChild() {
-  const { addChild } = useGuardian();
+  const { addChild, children } = useGuardian();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -23,6 +23,10 @@ export default function AddChild() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [faceDetected, setFaceDetected] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  // Check if the latest registered child is found
+  const activeChild = children[children.length - 1];
+  const isChildFound = activeChild?.status === "found";
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -66,15 +70,66 @@ export default function AddChild() {
     });
     
     setIsSubmitted(true);
-    
-    // Reset form after 5 seconds or keep it "submitted" state
-    setTimeout(() => {
-       setFormData({ name: "", age: "", clothesDesc: "", parentPhone: "" });
-       setPreviewUrl(null);
-       setFaceDetected(false);
-       setIsSubmitted(false);
-    }, 5000);
   };
+
+  // PARENT NOTIFICATION UI: CHILD FOUND
+  if (isChildFound) {
+    return (
+      <div className="max-w-md mx-auto p-6 md:py-20 text-center">
+        <div className="bg-white rounded-2xl shadow-[0_0_50px_rgba(34,197,94,0.25)] p-8 border-2 border-green-500 animate-in fade-in zoom-in duration-500 relative overflow-hidden">
+           {/* Success Animation BG */}
+           <div className="absolute inset-0 bg-green-50/50 pointer-events-none" />
+           
+           <div className="relative z-10">
+             <div className="h-24 w-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
+                <MapPin className="h-12 w-12 text-green-600" />
+             </div>
+             
+             <h2 className="text-3xl font-black text-green-700 mb-2 tracking-tight">CHILD FOUND!</h2>
+             <p className="text-slate-600 mb-8 font-medium">
+               <span className="font-bold text-slate-900">{activeChild.name}</span> has been successfully located by the system.
+             </p>
+             
+             <div className="bg-white rounded-xl p-6 text-left mb-6 border border-green-200 shadow-sm">
+                <div className="text-xs font-bold text-slate-400 uppercase mb-4 tracking-widest">Location Details</div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-start gap-4">
+                     <Navigation className="h-6 w-6 text-blue-500 mt-1" />
+                     <div>
+                        <div className="font-bold text-slate-900 text-lg">{activeChild.foundLocation}</div>
+                        <div className="text-sm text-slate-500">Camera ID: #8921-A</div>
+                     </div>
+                  </div>
+                  
+                  <div className="flex items-start gap-4">
+                     {activeChild.matchType === 'history' ? (
+                       <Rewind className="h-6 w-6 text-purple-500 mt-1" />
+                     ) : (
+                       <BellRing className="h-6 w-6 text-red-500 mt-1" />
+                     )}
+                     <div>
+                        <div className="font-bold text-slate-900 text-lg capitalize">{activeChild.matchType} Detection</div>
+                        <div className="text-sm text-slate-500">
+                          {activeChild.matchType === 'history' ? 'Found in recent video buffer (45s ago)' : 'Live match confirmed just now'}
+                        </div>
+                     </div>
+                  </div>
+                </div>
+             </div>
+
+             <Button className="w-full h-12 text-lg font-bold bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/30 animate-pulse">
+               Navigate to Location
+             </Button>
+             
+             <p className="text-xs text-slate-400 mt-4">
+               Please proceed to the location immediately. Security guards have been alerted.
+             </p>
+           </div>
+        </div>
+      </div>
+    );
+  }
 
   if (isSubmitted) {
     return (
@@ -104,14 +159,17 @@ export default function AddChild() {
                  </li>
                  <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    History Scan Initiated
+                    Reverse History Scan Initiated
                  </li>
               </ul>
            </div>
 
-           <Button onClick={() => setIsSubmitted(false)} variant="outline" className="w-full">
-             Submit Another Report
-           </Button>
+           <div className="flex flex-col gap-3">
+             <Button disabled variant="secondary" className="w-full opacity-100 bg-slate-100 text-slate-500">
+                <span className="loading-dots">Scanning Live Feeds</span>
+             </Button>
+             <p className="text-xs text-slate-400">Do not close this app. We will notify you instantly when found.</p>
+           </div>
         </div>
       </div>
     );

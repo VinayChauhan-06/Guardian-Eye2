@@ -10,7 +10,7 @@ import * as faceapi from "face-api.js";
 
 export default function LiveScan() {
   const webcamRef = useRef<Webcam>(null);
-  const { children, addAlert, stats } = useGuardian();
+  const { children, addAlert, markChildAsFound, stats } = useGuardian();
   const { toast } = useToast();
   
   const [isScanning, setIsScanning] = useState(false);
@@ -128,14 +128,19 @@ export default function LiveScan() {
         className: "bg-red-600 text-white border-red-700 font-bold"
       });
 
+      const cameraLocation = "CAM-01 (Main Entrance)";
+
       // Add to system alerts
       addAlert({
         childId: child.id,
         childName: child.name,
         confidence: confidence,
-        camera: "CAM-01 (Main Entrance)",
+        camera: cameraLocation,
         type: "match"
       });
+
+      // Mark child as found for Parent Notification
+      markChildAsFound(child.id, cameraLocation, "live");
 
       // Simulate sound duration state
       setTimeout(() => setIsPlayingSound(false), 5000);

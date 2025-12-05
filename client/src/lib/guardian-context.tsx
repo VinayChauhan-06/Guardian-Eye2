@@ -13,6 +13,9 @@ export interface ChildProfile {
   photoUrl: string;
   registeredAt: string;
   status: "safe" | "missing" | "found";
+  foundLocation?: string;
+  foundTime?: string;
+  matchType?: "live" | "history";
 }
 
 export interface Alert {
@@ -33,6 +36,7 @@ interface GuardianContextType {
   addChild: (profile: Omit<ChildProfile, "id" | "registeredAt" | "status">) => void;
   alerts: Alert[];
   addAlert: (alert: Omit<Alert, "id" | "timestamp">) => void;
+  markChildAsFound: (childId: string, location: string, type: "live" | "history") => void;
   stats: {
     scans: number;
     incrementScans: () => void;
@@ -135,18 +139,22 @@ export function GuardianProvider({ children }: { children: React.ReactNode }) {
 
       if (foundInHistory) {
         const historyTimestamp = new Date(Date.now() - 1000 * 45).toISOString(); // 45 seconds ago
+        const location = "CAM-01 (Buffered History)";
         
         const historyAlert: Omit<Alert, "id" | "timestamp"> = {
           childId: child.id,
           childName: child.name,
           confidence: 88,
-          camera: "CAM-01 (Buffered History)",
+          camera: location,
           type: "history"
         };
 
         addAlert({
             ...historyAlert
         });
+
+        // Mark child as found so parent gets notified
+        markChildAsFound(child.id, location, "history");
 
         toast({
           title: "REVERSE SCAN MATCH",
@@ -155,7 +163,22 @@ export function GuardianProvider({ children }: { children: React.ReactNode }) {
         });
       }
 
-    }, 3000); // 3 second delay for "scanning"
+    }, 5000); // Increased delay to 5s so parent has time to see "Searching" state
+  };
+
+  const markChildAsFound = (childId: string, location: string, type: "live" | "history") => {
+    setRegisteredChildren(prev => prev.map(child => {
+      if (child.id === childId) {
+        return {
+          ...child,
+          status: "found",
+          foundLocation: location,
+          foundTime: new Date().toISOString(),
+          matchType: type
+        };
+      }
+      return child;
+    }));
   };
 
   const addAlert = (alert: Omit<Alert, "id" | "timestamp">) => {
@@ -183,6 +206,7 @@ export function GuardianProvider({ children }: { children: React.ReactNode }) {
         addChild,
         alerts,
         addAlert,
+        markChildAsFound,
         stats: { scans, incrementScans },
       }}
     >
