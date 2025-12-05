@@ -1,0 +1,610 @@
+Lost Child Real-Time Detection System – Premium AI Child Safety Dashboard
+
+I want you to build a complete, realistic AI-based “Lost Child Real-Time Detection System” for a hackathon demo.
+
+The system should look and behave like a real product used in malls / melas / crowded public places for finding missing children using AI + cameras.
+
+It must include:
+
+Parent & Authority login
+
+Child registration with face encoding
+
+Real-time face matching from webcam
+
+Multi-parameter identification (face + height + clothes + behavior)
+
+Search-area compression logic
+
+Reverse-frame recognition (scan recent past video)
+
+Premium animated dashboard
+
+Alerts system for local authorities
+
+In-memory storage (no database)
+
+1️⃣ TECH STACK & PROJECT STRUCTURE
+
+Frontend:
+
+HTML + CSS + JavaScript
+OR a simple Vite + JS / React setup (your choice).
+
+Clean, modern blue/white SaaS-style UI.
+
+Suggested filenames:
+
+index.html
+
+styles.css
+
+script.js
+or React components inside /src.
+
+Backend:
+
+Use Node.js (preferred) with a simple server.js to:
+
+Serve static frontend files
+
+Optionally handle simple APIs (if needed)
+
+All data can be stored in memory for this prototype:
+
+Child profile
+
+Face encoding
+
+Alerts
+
+Users’ roles/state
+
+Face Recognition:
+
+Use face-api.js in the browser.
+
+Load required models (e.g. TinyFaceDetector, FaceRecognitionNet).
+
+IMPORTANT:
+
+Use the same model pipeline for:
+
+Child reference image
+
+Live webcam frames
+
+So that encodings are compatible for matching.
+
+2️⃣ USER ROLES & LOGIN SYSTEM
+
+There must be two roles:
+
+A) Parent Login
+
+Parent login flow:
+
+Parent chooses “Login as Parent”
+
+Enters Phone Number
+
+Clicks “Send OTP” → app shows a fake OTP (no real SMS)
+
+Parent enters OTP (e.g. “1234”) → login success
+
+After parent login, redirect to “Add Child Profile” page
+
+Parent Permissions:
+
+Can ONLY:
+
+Add Child Profile (report missing child)
+
+Cannot see:
+
+Dashboard
+
+Live Child Scan
+
+Child Alerts
+
+If parent tries to access authority-only pages, show:
+
+“Access Denied – Authority Login Required.”
+
+B) Authority Login
+
+Authority (security/admin) login flow:
+
+Choose “Login as Authority”
+
+Username + Password (hardcoded):
+
+username: admin
+
+password: 1234
+
+On success → redirect to Dashboard.
+
+Authority Permissions:
+
+Can access:
+
+Dashboard
+
+Add Child Profile (optional)
+
+Live Child Scan
+
+Child Alerts
+
+If authority tries to access parent-only area (if you define such), show:
+
+“This page is intended for parents only.”
+
+C) Login Page UI
+
+Login page should:
+
+Have two tabs or toggles:
+
+Parent | Authority
+
+For Parent:
+
+Phone input
+
+OTP input (after “Send OTP”)
+
+For Authority:
+
+Username + Password
+
+Modern design:
+
+Center card
+
+Blue/white theme
+
+Smooth hover / focus states
+
+3️⃣ ADD CHILD PROFILE PAGE
+
+Screen name: Add Child Profile
+
+Fields:
+
+Child Photo (file upload)
+
+Child Name
+
+Age
+
+Clothes Description
+
+Parent Phone
+
+Behavior:
+
+When user uploads a photo and clicks “Save Child Profile”:
+
+Use face-api.js to:
+
+Detect one face in the uploaded image.
+
+If no face is detected:
+
+Show error:
+
+“Face not detected in the uploaded image. Please upload a clear face photo.”
+
+Do NOT save profile.
+
+If a face is detected:
+
+Extract the face encoding / descriptor.
+
+Store in memory as referenceFaceEncoding.
+
+Store other details as currentChildProfile:
+
+name, age, clothesDesc, parentPhone
+
+Treat uploaded image logically as reference_photo.jpg (name conceptually – can stay in memory or temp URL).
+
+After successful save:
+
+Show success notification:
+
+“Child profile saved. Ready for live detection.”
+
+Increase Registered Children count on dashboard (for prototype, even if only one active profile).
+
+This page is what a parent sees after login.
+Authority may also be allowed to add/modify child profiles if you want.
+
+4️⃣ LIVE CHILD SCAN – REAL-TIME DETECTION (CORE FEATURE)
+
+Screen name: Live Child Scan
+
+Requirements:
+
+Webcam Access:
+
+Show a “Start Camera” button.
+
+On click, open webcam and show live video.
+
+Real-Time Face Detection & Matching:
+
+For each frame:
+
+Detect all faces in the frame.
+
+For each detected face:
+
+Compute encoding.
+
+Compare with referenceFaceEncoding.
+
+Display bounding boxes around each face:
+
+✅ Green box + label if matched:
+
+MATCH FOUND – XX%
+
+❌ Red box + label if not matched:
+
+NOT MATCHED – Unknown Person
+
+Perform this matching on every frame (real-time).
+
+Status Text:
+
+Above or below video, show status:
+
+“Searching…” (blue) when scanning with no match yet
+
+“MATCH FOUND – XX%” (green) when at least one match
+
+“NOT MATCHED – Unknown Person” (red) if faces present but none match
+
+Realistic Crowd Behavior:
+
+If my face is registered and I stand with my friend(s):
+
+ONLY my face should be GREEN MATCH FOUND.
+
+All others must be RED NOT MATCHED – Unknown Person.
+
+This must be frame-by-frame behavior.
+
+Face Scans Counter:
+
+Each detection loop (or each detected face) should increment a Total Face Scans count shown on the Dashboard.
+
+5️⃣ BEEP SOUND ON MATCH
+
+Use audio file /assets/beep.mp3.
+
+Behavior:
+
+When a new match event occurs:
+
+Play beep sound for 5 seconds.
+
+Avoid continuous looping:
+
+Use a flag like isBeepPlaying + lastMatchTime.
+
+Only start new beep when:
+
+current frame has a match AND
+
+enough time has passed since last beep.
+
+If no match for a while → stop any beep.
+
+6️⃣ ADVANCED UNIQUE FEATURES (IMPORTANT)
+
+These features must be implemented because they differentiate this system from a normal face-recognition demo.
+
+6.1) Multi-Parameter Identification
+
+Do not rely only on face encoding.
+
+Use a multi-parameter identification approach:
+
+Face Pattern – main matching using encoding distance.
+
+Height Approximation – use bounding box size / ratio as a rough height proxy.
+
+Clothes Color – approximate dominant upper-body color from bounding box region.
+
+Behaviour / Movement – track direction / speed of movement over successive frames.
+
+Use these parameters conceptually to:
+
+Strengthen match decision.
+
+Improve confidence score: e.g., high face match + similar clothes color = higher confidence.
+
+In UI, you may show something like:
+
+“Multi-parameter match: Face + Clothes + Height aligned.”
+
+6.2) Search Area Compression – Alert if Child Leaves Camera
+
+Add logic:
+
+If a child was recently detected in this camera and suddenly disappears (no more match + face gone for several seconds):
+
+Trigger a warning such as:
+
+“Child moved out of camera coverage – expanding search zone.”
+
+Simulate this within one camera prototype by:
+
+Tracking last seen time for match.
+
+If no match for X seconds → add a warning/alert entry.
+
+This represents search area compression and boundary alerts in real systems.
+
+6.3) Reverse Frame Recognition (Recent History Scan)
+
+Feature: If parent reports late, the system should be able to check if the child already appeared before registration or before scanning started.
+
+Implementation:
+
+Keep a buffer of recent frames (e.g., last 10–20 seconds).
+
+When a new child profile is registered:
+
+Run recognition on this buffer.
+
+If the child appears in any of those old frames:
+
+Create an alert:
+
+Time + “Child appeared in recent footage before registration.”
+
+This gives a realistic “reverse CCTV search” feel.
+
+(Implementation can be simplified but behavior must conceptually exist.)
+
+7️⃣ LOCAL AUTHORITY ALERT SYSTEM
+
+Whenever a MATCH FOUND occurs in Live Child Scan:
+
+Create an alert entry (in memory) with:
+
+Child Name (from profile)
+
+Time (timestamp)
+
+Confidence (XX%)
+
+Camera ID (e.g., CAM-01)
+
+Parent Phone (from profile)
+
+Store these alerts in an array.
+
+Increase Alerts Triggered count.
+
+These alerts are what local authorities/security team see on their dashboard.
+
+8️⃣ CHILD ALERTS PAGE
+
+Screen name: Child Alerts
+
+Display alerts in a modern table.
+
+Columns:
+
+Child Name
+
+Time
+
+Confidence
+
+Camera ID
+
+Parent Phone
+
+UI:
+
+Blue/white theme
+
+Alternating row background
+
+Row hover highlight
+
+Confidence can be a colored badge (e.g., green for >90%, yellow for medium).
+
+9️⃣ DASHBOARD – PREMIUM ANIMATED UI
+
+Screen name: Dashboard
+
+This should look like a premium enterprise security/child safety dashboard.
+
+Layout:
+
+Left: Sidebar navigation
+
+Right: Main dashboard with hero section + KPI cards
+
+9.1) Sidebar Items
+
+Dashboard
+
+Add Child Profile
+
+Live Child Scan
+
+Child Alerts
+
+Sidebar style:
+
+Vertical menu
+
+Icons (optional)
+
+Hover highlight
+
+Active item highlight
+
+9.2) Hero Section with Animated Background
+
+Top area of dashboard:
+
+Background: Image carousel with:
+
+CCTV control room
+
+Mall crowd
+
+Child safety illustration
+
+Carousel behavior:
+
+Auto-slide every 5–7 seconds
+
+Smooth fade + slide transition
+
+Slight zoom-in (Ken Burns) effect per slide
+
+Show dots to indicate active slide
+
+Left/right arrow buttons for manual control
+
+Add a dark gradient overlay so text/cards are readable.
+
+9.3) Dashboard Cards (Glassmorphism Style)
+
+On top of hero section, show stats cards:
+
+Cards:
+
+Active Cameras (e.g., 1 for this prototype)
+
+Total Face Scans
+
+Registered Children
+
+Matches Found
+
+Alerts Triggered
+
+Style:
+
+Glassmorphism effect:
+
+Slight transparency
+
+Blur background
+
+Rounded corners
+
+Soft box-shadow
+
+Hover:
+
+Slight scale up
+
+Shadow intensify
+
+This must feel like a modern SaaS product.
+
+🔟 CHILD-FOCUSED TEXT CHANGES
+
+Use child-focused labels instead of generic CCTV words.
+
+Replace:
+
+“Person Detected” → “Child Detected / Match Found”
+
+“Motion Detected” → “Scanning…”
+
+“Safe” → “MATCHED”
+
+“OK” → “NOT MATCHED”
+
+“Scanning” (status) → “Searching…”
+
+Sidebar labels:
+
+“Live Detection” → “Live Child Scan”
+
+“Alerts” → “Child Alerts”
+
+“Register Child” → “Add Child Profile”
+
+1️⃣1️⃣ PARENT & AUTHORITY FLOW (EXPLAINED)
+
+Parent:
+
+Sees QR in real life (conceptual)
+
+Logs in as Parent (Phone + OTP simulation)
+
+Goes to Add Child Profile
+
+Uploads child photo + details
+
+System starts scanning via Authority’s dashboard
+
+Authority:
+
+Logs in with admin credentials
+
+Monitors:
+
+Dashboard
+
+Live Child Scan
+
+Child Alerts
+
+Checks alerts, contacts parent via stored phone
+
+This simulates real mall/mela environment.
+
+1️⃣2️⃣ DEMO EXPECTATION (MUST WORK)
+
+The system must support this live demo sequence:
+
+I login as Parent, add my child profile with my face.
+
+Then I (as Authority) login as admin, open Live Child Scan.
+
+I stand in front of webcam with a friend:
+
+My face → GREEN MATCH FOUND – XX%
+
+Friend → RED NOT MATCHED – Unknown Person
+
+Beep plays for 5 seconds on first match.
+
+An alert is created visible in Child Alerts page.
+
+Dashboard updates stats (Total Face Scans, Matches Found, Alerts Triggered, etc.).
+
+UI looks premium, animated, professional.
+
+1️⃣3️⃣ STYLE & EXPERIENCE
+
+Modern, clean blue/white theme
+
+Smooth transitions & hover animations
+
+Responsive enough for laptop screens
+
+Show loader text while AI models or camera initialize:
+
+e.g. “Loading AI Models…”
+
+“Initializing Camera…”
+
+👉 Please build this complete project end-to-end as described above, using Node.js + face-api.js + HTML/CSS/JS (or React) with in-memory storage and a premium, animated dashboard UI suitable for a hackathon demo.
