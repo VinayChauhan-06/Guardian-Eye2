@@ -2,12 +2,36 @@ import { useGuardian } from "@/lib/guardian-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Search, Filter } from "lucide-react";
+import { Bell, Search, Filter, History, Rewind } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export default function AlertsPage() {
   const { alerts } = useGuardian();
+
+  const getAlertBadge = (type: string) => {
+    switch (type) {
+      case 'match':
+        return (
+          <Badge variant="default" className="bg-red-100 text-red-700 hover:bg-red-200 shadow-none border-red-200">
+            LIVE MATCH
+          </Badge>
+        );
+      case 'history':
+        return (
+          <Badge variant="secondary" className="bg-purple-100 text-purple-700 hover:bg-purple-200 shadow-none border-purple-200 flex items-center gap-1 w-fit">
+            <Rewind className="h-3 w-3" />
+            HISTORY MATCH
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="secondary" className="bg-orange-100 text-orange-700 hover:bg-orange-200 shadow-none border-orange-200">
+            {type.toUpperCase()}
+          </Badge>
+        );
+    }
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -62,11 +86,7 @@ export default function AlertsPage() {
                       {new Date(alert.timestamp).toLocaleTimeString()}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={alert.type === 'match' ? 'default' : 'secondary'} className={
-                        alert.type === 'match' ? 'bg-red-100 text-red-700 hover:bg-red-200 shadow-none' : 'bg-orange-100 text-orange-700 hover:bg-orange-200 shadow-none'
-                      }>
-                        {alert.type.toUpperCase()}
-                      </Badge>
+                      {getAlertBadge(alert.type)}
                     </TableCell>
                     <TableCell className="font-medium text-slate-900">{alert.childName}</TableCell>
                     <TableCell>{alert.camera}</TableCell>

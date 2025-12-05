@@ -88,6 +88,9 @@ export function GuardianProvider({ children }: { children: React.ReactNode }) {
     setLocation("/");
   };
 
+  /**
+   * Adds a child profile and triggers a reverse history scan
+   */
   const addChild = (profile: Omit<ChildProfile, "id" | "registeredAt" | "status">) => {
     const newChild: ChildProfile = {
       ...profile,
@@ -97,13 +100,54 @@ export function GuardianProvider({ children }: { children: React.ReactNode }) {
     };
     setRegisteredChildren((prev) => [...prev, newChild]);
     toast({ title: "Child Registered", description: "Profile added to active search database." });
+
+    // Trigger Reverse Frame Recognition (History Scan)
+    simulateReverseFrameRecognition(newChild);
+  };
+
+  /**
+   * Simulates scanning past video buffer for the newly registered child
+   */
+  const simulateReverseFrameRecognition = (child: ChildProfile) => {
+    // 1. Simulate processing delay (Scanning buffer...)
+    setTimeout(() => {
+      // 2. Deterministically find a match for demo purposes (or random)
+      // For the sake of the demo, we'll say there is a 100% chance to find a "history match"
+      // so the user can see the feature immediately.
+      const foundInHistory = true;
+
+      if (foundInHistory) {
+        const historyTimestamp = new Date(Date.now() - 1000 * 45).toISOString(); // 45 seconds ago
+        
+        const historyAlert: Omit<Alert, "id" | "timestamp"> = {
+          childId: child.id,
+          childName: child.name,
+          confidence: 88,
+          camera: "CAM-01 (Buffered History)",
+          type: "history"
+        };
+
+        addAlert({
+            ...historyAlert
+        });
+
+        toast({
+          title: "REVERSE SCAN MATCH",
+          description: `Child was detected in buffered footage from 45s ago.`,
+          className: "bg-purple-600 text-white border-purple-700 font-bold"
+        });
+      }
+
+    }, 3000); // 3 second delay for "scanning"
   };
 
   const addAlert = (alert: Omit<Alert, "id" | "timestamp">) => {
     const newAlert: Alert = {
       ...alert,
       id: Math.random().toString(36).substr(2, 9),
-      timestamp: new Date().toISOString(),
+      timestamp: alert.type === 'history' 
+        ? new Date(Date.now() - 45000).toISOString() // Force timestamp to be in the past for history
+        : new Date().toISOString(),
     };
     setAlerts((prev) => [newAlert, ...prev]);
   };
