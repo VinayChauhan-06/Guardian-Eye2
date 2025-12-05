@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Upload, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
+import { Upload, CheckCircle2, AlertCircle, ShieldCheck, Send, BellRing } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AddChild() {
@@ -22,6 +22,7 @@ export default function AddChild() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [faceDetected, setFaceDetected] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,11 +65,57 @@ export default function AddChild() {
       photoUrl: previewUrl || "",
     });
     
-    // Reset form
-    setFormData({ name: "", age: "", clothesDesc: "", parentPhone: "" });
-    setPreviewUrl(null);
-    setFaceDetected(false);
+    setIsSubmitted(true);
+    
+    // Reset form after 5 seconds or keep it "submitted" state
+    setTimeout(() => {
+       setFormData({ name: "", age: "", clothesDesc: "", parentPhone: "" });
+       setPreviewUrl(null);
+       setFaceDetected(false);
+       setIsSubmitted(false);
+    }, 5000);
   };
+
+  if (isSubmitted) {
+    return (
+      <div className="max-w-md mx-auto p-6 md:py-20 text-center">
+        <div className="bg-white rounded-2xl shadow-2xl p-8 border border-green-100 animate-in fade-in zoom-in duration-500">
+           <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <BellRing className="h-10 w-10 text-green-600 animate-pulse" />
+           </div>
+           <h2 className="text-2xl font-bold text-slate-900 mb-2">Alert Broadcast Sent!</h2>
+           <p className="text-slate-600 mb-6">
+             Details for <span className="font-bold">{formData.name}</span> have been instantly sent to 5 nearby Security Guards and the Central Command Center.
+           </p>
+           
+           <div className="bg-slate-50 rounded-lg p-4 text-left mb-6 border border-slate-100">
+              <div className="flex items-center gap-3 mb-2">
+                 <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                 <span className="text-xs font-bold text-slate-500 uppercase">Live Status</span>
+              </div>
+              <ul className="space-y-2 text-sm text-slate-700">
+                 <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    Guard Stations Notified
+                 </li>
+                 <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    AI Cameras Activated
+                 </li>
+                 <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    History Scan Initiated
+                 </li>
+              </ul>
+           </div>
+
+           <Button onClick={() => setIsSubmitted(false)} variant="outline" className="w-full">
+             Submit Another Report
+           </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-6 md:py-12">
@@ -136,10 +183,11 @@ export default function AddChild() {
               <Button 
                 type="submit" 
                 size="lg" 
-                className="w-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25"
+                className="w-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25 flex items-center gap-2"
                 disabled={!faceDetected}
               >
-                {faceDetected ? "Activate Search & Alert Authorities" : "Upload Photo First"}
+                <Send className="h-4 w-4" />
+                {faceDetected ? "Notify Guards & Start Search" : "Upload Photo First"}
               </Button>
             </form>
           </CardContent>

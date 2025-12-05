@@ -2,7 +2,7 @@ import { useGuardian } from "@/lib/guardian-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Search, Filter, History, Rewind } from "lucide-react";
+import { Bell, Search, Filter, Rewind, Radio } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -22,6 +22,13 @@ export default function AlertsPage() {
           <Badge variant="secondary" className="bg-purple-100 text-purple-700 hover:bg-purple-200 shadow-none border-purple-200 flex items-center gap-1 w-fit">
             <Rewind className="h-3 w-3" />
             HISTORY MATCH
+          </Badge>
+        );
+      case 'report':
+        return (
+          <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-200 shadow-none border-blue-200 flex items-center gap-1 w-fit">
+            <Radio className="h-3 w-3" />
+            PARENT REPORT
           </Badge>
         );
       default:

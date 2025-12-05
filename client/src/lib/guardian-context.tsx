@@ -22,7 +22,7 @@ export interface Alert {
   timestamp: string;
   confidence: number;
   camera: string;
-  type: "match" | "boundary" | "history";
+  type: "match" | "boundary" | "history" | "report";
 }
 
 interface GuardianContextType {
@@ -101,8 +101,25 @@ export function GuardianProvider({ children }: { children: React.ReactNode }) {
     setRegisteredChildren((prev) => [...prev, newChild]);
     toast({ title: "Child Registered", description: "Profile added to active search database." });
 
-    // Trigger Reverse Frame Recognition (History Scan)
+    // 1. NOTIFY GUARDS (Simulated Alert)
+    notifyGuards(newChild);
+
+    // 2. Trigger Reverse Frame Recognition (History Scan)
     simulateReverseFrameRecognition(newChild);
+  };
+
+  /**
+   * Simulates sending a broadcast message to security guards
+   */
+  const notifyGuards = (child: ChildProfile) => {
+    // Create a "Report" type alert that shows up in the Authority Dashboard
+    addAlert({
+        childId: child.id,
+        childName: child.name,
+        confidence: 100, // Manual report is 100%
+        camera: "Manual Report (Parent App)",
+        type: "report"
+    });
   };
 
   /**
